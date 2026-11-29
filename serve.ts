@@ -1,6 +1,6 @@
 // Ember Clash — local static server for play-testing. Serves game/ at
 // http://localhost:8080 (or --port <n>). Nothing is fetched from the network.
-import { createReadStream } from 'node:fs';
+import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,10 +25,17 @@ const server = createServer((req, res) => {
     res.end('forbidden');
     return;
   }
-  const file = path.endsWith('/') ? join(path, 'index.html') : path;
+  let file = path;
+  try {
+    if (statSync(file).isDirectory()) file = join(file, 'index.html');
+  } catch {
+    res.writeHead(404);
+    res.end('not found');
+    return;
+  }
   res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
   createReadStream(file).on('error', () => {
-    res.writeHead(404);
+    if (!res.headersSent) res.writeHead(404);
     res.end('not found');
   }).pipe(res);
 });

@@ -41,16 +41,17 @@ export function stageShot(name, world, seed = 1) {
     return { screen: SCREEN_TITLE, opts: { titleFighters: true } };
   }
   if (name === 'special') {
-    // Kira at range with a full meter; Grom advancing. Catch the ember bolt mid-flight.
+    // Kira at range with a full meter; Grom standing his ground. The AI is kept
+    // out of this scene (it would spend the meter itself): blank inputs hold both
+    // fighters still while the ember bolt crosses the bridge, caught mid-flight.
     resetMatch(world);
     world.phase = PHASE_FIGHT;
     world.phaseT = 1;
     world.a.meter = 100;
     world.a.x = 330;
     world.b.x = 950;
-    runSteps(world, aiA, aiB, rng, 30);
     stepWorld(world, { ...BLANK, special: true }, BLANK);
-    runSteps(world, aiA, aiB, rng, 34);
+    for (let i = 0; i < 40; i += 1) stepWorld(world, BLANK, BLANK);
     return { screen: SCREEN_PLAY, opts: { hint: false } };
   }
   if (name === 'ko') {
